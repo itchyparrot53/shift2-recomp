@@ -1,0 +1,49 @@
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+cr_as_local = true
+non_argument_as_local = true
+non_volatile_as_local = true
+forward_stack_stores = true
+
+[project]
+name = "shift2"
+sdk_version = "0.16.1"
+game_root = "assets"
+hook_sources = ["src"]
+
+[entrypoint]
+file_path = "assets/default.xex"
+out_directory_path = "generated/default"
+includes = []
+setjmp_address = 0x8319f160
+longjmp_address = 0x8319ed30
+
+[entrypoint.analysis]
+exception_handler_funcs = [0x8329abcc, 0x82b15740, 0x80048240, 0x2c000000, 0x7c0903a6, 0x4c820420, 0x7c0802a6, 0xeba30110, 0xebc30118, 0xebe30120, 0x7ccff120, 0x7ce803a6]
+
+[entrypoint.functions]
+0x822F3890 = { share_registers = true }
+0x82424B90 = { share_registers = true }
+0x824250E8 = { share_registers = true }
+0x82426240 = { share_registers = true }
+0x8259AAB0 = { share_registers = true }
+0x8259AE20 = { share_registers = true }
+0x825D2B78 = { share_registers = true }
+0x825D3818 = { share_registers = true }
+0x825D4E98 = { share_registers = true }
+0x825D83D0 = { share_registers = true }
+0x825DE1B0 = { share_registers = true }
+0x825DE460 = { share_registers = true }
+0x825DFD20 = { share_registers = true }
+0x825E1138 = { share_registers = true }
+0x827547C8 = { share_registers = true }
+0x82EE76D8 = { share_registers = true }
+0x82b23400 = { size = 0x4 }
+
+[entrypoint.shim]
+ConvertThreadToFiber = 0x82b231e0
+ConvertFiberToThread = 0x82b23270
+CreateFiber = 0x82b232c0
+DeleteFiber = 0x82b233a0
+SwitchToFiber = 0x82b23400

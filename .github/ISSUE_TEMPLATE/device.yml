@@ -1,0 +1,23 @@
+name: I tried it on my device
+description: Tell us how it runs, good or bad
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Which device do you have?
+      placeholder: AYN Odin 2, Android 13, 12 GB
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did it go?
+      options: [It plays well, It plays with problems, It starts but I can't play, It doesn't start, The game wouldn't build]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Tell us more
+      description: How long did the build take? What frame rate do you get in a race? Which graphics driver do you use? What did you play?

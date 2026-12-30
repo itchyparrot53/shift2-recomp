@@ -1,0 +1,30 @@
+name: Something isn't working
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see or hear instead?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Which device do you have?
+      description: The app shows this at the bottom left of its main screen, along with the version
+      placeholder: AYN Thor, Android 13, 16 GB, version 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: Graphics driver and quality
+      description: What have you chosen under Settings in the app?
+      placeholder: StevenMXZ Turnip v27.0.0-R4, Low
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: "Please add the support pack. On the app's main screen, press Game logs, then Support pack, save it, and drag the zip in here. Issues are public, and it includes the name and location of your disc image. A screenshot helps too. Please don't share or ask for game files."
