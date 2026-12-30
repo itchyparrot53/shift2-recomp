@@ -518,8 +518,11 @@ figcaption {
   font-weight: 600;
 }
 .tour img,
+.tour video,
 .shot img {
+  display: block;
   width: 100%;
+  height: auto;
   border: 1px solid var(--line);
   box-shadow: 0 40px 90px -40px #000;
 }
@@ -979,7 +982,8 @@ details p {
 .product {
   background: radial-gradient(50% 60% at 70% 62%, rgb(38 78 112 / 0.34), transparent);
 }
-.tour img {
+.tour img,
+.tour video {
   border-top: 3px solid var(--main);
   box-shadow: 0 60px 90px -50px rgb(255 42 26 / 0.45);
 }
