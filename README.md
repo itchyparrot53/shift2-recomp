@@ -28,6 +28,11 @@ game's own title update 2.
   <p><sub>The app, from the first start to Play.</sub></p>
 </div>
 
+<div align="center">
+  <img src="docs/images/race.webp" width="100%" alt="A race on an AYN Thor: Play is pressed, the cars leave the line, and the player takes the lead from the driver's seat and finishes first." />
+  <p><sub>A race on an AYN Thor, on Low quality.</sub></p>
+</div>
+
 ## Download
 
 <div align="center">
