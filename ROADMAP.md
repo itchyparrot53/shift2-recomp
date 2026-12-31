@@ -26,7 +26,7 @@ The upscaler from [Untamed Recompiled](https://github.com/itchyparrot53/untamed-
 
 ## 2. Go past 30 frames per second
 
-Races stop at 30 by themselves, as they did on the console. The next version of [our first Shift](https://github.com/itchyparrot53/shift-recomp) gets past that and held 60 in a test on a Thor. We haven't tried it in Shift 2 yet.
+Races stop at 30 by themselves, as they did on the console. [Our first Shift](https://github.com/itchyparrot53/shift-recomp) can go past that now, and held 60 in a test on a Thor. We haven't tried it in Shift 2 yet.
 
 - **Try a limit of 40 first.** On Low, a Thor's graphics chip is about 70% busy at 30, so there's some room.
 - **60 is a long way off on a Thor.** This game has more to draw than the first one. A faster device may get there sooner.
