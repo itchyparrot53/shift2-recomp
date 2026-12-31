@@ -70,7 +70,7 @@ It tells you how fast the game ran. Test the other qualities the same way to com
 
 ## Graphics driver
 
-The driver is the software that runs your device's graphics chip. On an AYN Thor, races were black with the built-in driver and looked right with a Turnip one. The app offers to download the recommended driver before you play, StevenMXZ Turnip v27.0.0-R4.
+The driver is the software that runs your device's graphics chip. On an AYN Thor, races were black with the built-in driver and looked right with a Turnip one. The app offers to download the recommended driver before you play, StevenMXZ Turnip v27.0.0-R4. Other chips may need another one, so see [which one to try](../README.md#which-graphics-driver).
 
 To choose one yourself, open **Settings** and press the button under **Graphics driver**. You can download a Turnip driver with one press, or add one from a `.zip` file. The app gets it from its maker's page. If the game doesn't start with it, go back to **Built-in driver**.
 
