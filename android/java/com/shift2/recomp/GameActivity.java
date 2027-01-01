@@ -12,6 +12,8 @@ import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.SurfaceHolder;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -79,6 +81,9 @@ public final class GameActivity extends ReXActivity {
             Os.setenv("SHIFT2_ONE_STRIP", prefs.isOn(Prefs.FAST) && !prefs.isOn(Prefs.SHARP) ? "1" : "0", true);
             Os.setenv("SHIFT2_ONE_LIGHT", prefs.isOn(Prefs.FAST) ? "1" : "0", true);
             Os.setenv("SHIFT2_REFLECTION_SIDES", prefs.isOn(Prefs.FAST) ? "1" : "0", true);
+            for (String[] saving : prefs.savings()) {
+                Os.setenv(saving[0], saving[1], true);
+            }
             File pad = new File(getExternalFilesDir(null), TEST_PAD);
             if (isForTests() && pad.exists()) {
                 // For tests over adb (scripts/thor.py): a controller that a file moves, and lines about the menus.
@@ -92,7 +97,7 @@ public final class GameActivity extends ReXActivity {
                     }
                 }
             }
-            Os.setenv("SHIFT2_CHEATS", Cheats.live(prefs), true); // port/src/cheats.cpp
+            Os.setenv("SHIFT2_CHEATS", new Cheats(this).live(), true); // port/src/cheats.cpp
             Os.setenv("SHIFT2_REPORT", String.valueOf(Prefs.REPORT_SECONDS), true);
         } catch (ErrnoException e) {
             Log.w("shift2", "no frame limit", e);
@@ -102,6 +107,35 @@ public final class GameActivity extends ReXActivity {
         getWindow().setDecorFitsSystemWindows(false);
         watchBars();
         createLayer();
+        if (mSurface != null) {
+            mSurface.getHolder().addCallback(new SurfaceHolder.Callback() {
+                @Override
+                public void surfaceCreated(SurfaceHolder holder) {
+                    askForRefreshRate(prefs.limit());
+                }
+
+                @Override
+                public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) { }
+
+                @Override
+                public void surfaceDestroyed(SurfaceHolder holder) { }
+            });
+        }
+    }
+
+    /** Tells Android how many frames a second the game draws, so that the screen refreshes at a rate that they fit into: 40 needs 120 Hz. */
+    private void askForRefreshRate(int limit) {
+        if (mSurface == null || !mSurface.getHolder().getSurface().isValid()) {
+            return;
+        }
+        // At 30 and below any rate fits. A test can ask for another one, or for none with 0 (scripts/thor-speed.py).
+        String asked = System.getenv("SHIFT2_SCREEN_RATE");
+        float rate = asked != null ? Float.parseFloat(asked) : limit > 30 ? limit : 0;
+        try {
+            mSurface.getHolder().getSurface().setFrameRate(rate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            Log.w("shift2", "no refresh rate", e);
+        }
     }
 
     // Time of play
@@ -391,7 +425,9 @@ public final class GameActivity extends ReXActivity {
         tested = now;
         rates.clear();
         menu.close();
-        ask(() -> change("max_fps", "0"));
+        // More than the highest limit would only make the device hot.
+        ask(() -> change("max_fps", String.valueOf(Prefs.LIMITS[Prefs.LIMITS.length - 1])));
+        askForRefreshRate(Prefs.LIMITS[Prefs.LIMITS.length - 1]);
         testing = Ui.text(this, "", 15, Ui.WHITE);
         testing.setBackgroundColor(0xD0101112);
         int inside = Ui.dp(this, 12);
@@ -428,6 +464,7 @@ public final class GameActivity extends ReXActivity {
             layer.removeView(testing);
             testing = null;
             ask(() -> change("max_fps", String.valueOf(prefs.limit())));
+            askForRefreshRate(prefs.limit());
         }
     }
 
@@ -481,12 +518,15 @@ public final class GameActivity extends ReXActivity {
                 Prefs.LIMITS, prefs::limit, value -> {
                     prefs.setLimit(value);
                     ask(() -> change("max_fps", String.valueOf(value)));
+                    askForRefreshRate(value);
                 }));
         rows.add(live(Prefs.UPSCALE, "Cleaner edges", "Sharpens edges as the picture is enlarged, instead of just stretching it." + now));
         rows.add(live(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than on the console." + now));
         rows.add(toggle(Prefs.FRAME_RATE, "Show frame rate", "A small counter at the top of the screen." + now, this::showCounter));
         rows.add(numbers("Detail", "Draws 1, 2 or 4 times as many pixels as the console. 2 and 4 look much better but run slower." + later,
                 Prefs.DETAILS, prefs::detail, prefs::setDetail));
+        rows.add(GameMenu.Row.values("Extra speed", Prefs.SAVINGS_HINT + later, Prefs.SAVINGS, prefs::saving, prefs::setSaving));
+        rows.add(toggle(Prefs.WIDE, "Widescreen", prefs.wideHint() + later, () -> { }));
         rows.add(toggle(Prefs.SMOOTH_EDGES, "Smooth edges", "Softens jagged lines. Runs slightly slower." + later, () -> { }));
         List<Drivers.Driver> drivers = Drivers.installed(this);
         if (!drivers.isEmpty()) {
@@ -527,12 +567,13 @@ public final class GameActivity extends ReXActivity {
     private List<GameMenu.Row> createCheats() {
         String later = " Restart the game to apply it.";
         String stays = " Stays in your save." + later;
+        Cheats cheats = new Cheats(this);
         List<GameMenu.Row> rows = new ArrayList<>();
-        rows.add(toggle(Cheats.EVENTS, "All career events", "Opens every event while this is on." + later, () -> { }));
-        rows.add(toggle(Cheats.MONEY, "Unlimited money", "Tops up your cash every time the game starts." + later, () -> { }));
-        rows.add(toggle(Cheats.GARAGE, "Bigger garage", "Room for " + SaveCheats.SLOTS + " cars." + stays, () -> { }));
-        rows.add(toggle(Cheats.CARS, "Every car", "All " + SaveCheats.carCount() + " cars on the disc in My Cars." + stays, () -> { }));
-        rows.add(toggle(Cheats.LEVEL, "Top driver level", "Driver level 20." + stays, () -> { }));
+        rows.add(toggle(cheats.key(Cheats.EVENTS), "All career events", "Opens every event while this is on." + later, () -> { }));
+        rows.add(toggle(cheats.key(Cheats.MONEY), "Unlimited money", "Tops up your cash every time the game starts." + later, () -> { }));
+        rows.add(toggle(cheats.key(Cheats.GARAGE), "Bigger garage", "Room for " + SaveCheats.SLOTS + " cars." + stays, () -> { }));
+        rows.add(toggle(cheats.key(Cheats.CARS), "Every car", "All " + SaveCheats.carCount() + " cars on the disc in My Cars." + stays, () -> { }));
+        rows.add(toggle(cheats.key(Cheats.LEVEL), "Top driver level", "Driver level 20." + stays, () -> { }));
         rows.add(createRestart("Applies the cheats. You'll lose any race in progress, but everything already saved is safe."));
         return rows;
     }

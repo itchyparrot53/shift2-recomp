@@ -53,6 +53,11 @@ public final class SettingsActivity extends Activity {
                     prefs.setDetail(value);
                     showQuality.run();
                 });
+        addChoices("Extra speed", Prefs.SAVINGS_HINT, Prefs.SAVINGS, prefs::saving, value -> {
+            prefs.setSaving(value);
+            showQuality.run();
+        });
+        addSwitch(Prefs.WIDE, "Widescreen", prefs.wideHint());
         addSwitch(Prefs.UPSCALE, "Cleaner edges", "Sharpens edges as the picture is enlarged, instead of just stretching it. It "
                 + "makes almost no difference to speed.");
         addSwitch(Prefs.VIVID, "Vivid colours", "A little more contrast and colour than on the console.");
@@ -171,28 +176,25 @@ public final class SettingsActivity extends Activity {
 
     /** A row of numbers of which one is chosen. */
     private void addNumbers(String name, String hint, int[] numbers, java.util.function.IntSupplier current, Choice choice) {
+        String[] names = new String[numbers.length];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = String.valueOf(numbers[i]);
+        }
+        java.util.function.IntSupplier place = () -> {
+            int at = numbers.length - 1;
+            while (at >= 0 && numbers[at] != current.getAsInt()) {
+                at--;
+            }
+            return at;
+        };
+        addChoices(name, hint, names, place, at -> choice.choose(numbers[at]));
+    }
+
+    /** A row of words of which one is chosen, by its place. */
+    private void addChoices(String name, String hint, String[] names, java.util.function.IntSupplier current, Choice choice) {
         page.addView(Ui.text(this, name, 16, Ui.WHITE), Ui.wide(this, 8));
         LinearLayout row = Ui.row(this);
-        Button[] buttons = new Button[numbers.length];
-        Runnable mark = () -> {
-            for (int i = 0; i < buttons.length; i++) {
-                boolean chosen = numbers[i] == current.getAsInt();
-                buttons[i].setText((chosen ? "✓ " : "") + numbers[i]);
-                Ui.choose(buttons[i], chosen);
-            }
-        };
-        for (int i = 0; i < buttons.length; i++) {
-            int number = numbers[i];
-            buttons[i] = Ui.secondary(this, "", () -> {
-                choice.choose(number);
-                mark.run();
-            });
-            LinearLayout.LayoutParams part = new LinearLayout.LayoutParams(0, Ui.WRAP, 1);
-            part.setMarginStart(i == 0 ? 0 : Ui.dp(this, 8));
-            row.addView(buttons[i], part);
-        }
-        mark.run();
-        marks.add(mark);
+        marks.add(Ui.choices(this, row, names, current, choice::choose));
         page.addView(row, Ui.wide(this, 6));
         page.addView(Ui.text(this, hint, 13, Ui.QUIET), Ui.wide(this, 6));
     }

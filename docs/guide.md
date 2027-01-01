@@ -37,8 +37,10 @@ Changes you make on the main screen take effect the next time you start the game
 | Setting | What it does |
 |---|---|
 | Quality | Low, Medium, High or Best. Sets the others for you, except the frame rate limit and colours. |
-| Frame rate limit | 30, 40, 60 or 120. Races only run at up to 30 anyway, so it makes little difference. |
+| Frame rate limit | 30, 40, 60 or 120. You start at 30, as on the console. Above 30 everything moves more smoothly, but the device gets warmer and the battery runs down sooner. |
+| Extra speed | Some draws the reflections and gauges less often, which only helps above 30 frames per second. More also softens the shadows and leaves out the blur at speed. Takes effect the next time you start the game. |
 | Detail | Draws 1, 2 or 4 times as many pixels as the console. 2 and 4 look much better but run slower. After a change, the next start takes a minute or two longer. |
+| Widescreen | For screens longer than 16:9. [More about it](#widescreen) |
 | Cleaner edges | Sharpens edges as the picture is enlarged, instead of just stretching it. It makes almost no difference to speed. |
 | Vivid colours | A little more contrast and colour than on the console. |
 | Smooth edges | Softens jagged lines. Runs slightly slower. |
@@ -49,16 +51,28 @@ Changes you make on the main screen take effect the next time you start the game
 | Animated main screen | Rain, smoke and lights behind the menu. It stops when the game starts. |
 | Menu clicks | A quiet click as you move around the app. It's silent when your device is muted. |
 
-**Too hot?** Choose **Low**. It's the coolest.
+**Too hot?** Choose **Low**, and set **Frame rate limit** to 30.
 
 ### Quality
 
-| Quality | Detail | Smooth edges | First race on an AYN Thor |
-|---|---|---|---|
-| Low | 1 | Off | 30 frames per second |
-| Medium | 1 | On | Not measured yet |
-| High | 2 | On | About 17 |
-| Best | 4 | On | Not measured yet |
+| Quality | Detail | Smooth edges | Extra speed | On an AYN Thor |
+|---|---|---|---|---|
+| Low | 1 | Off | More | A steady 40 with the limit at 40 |
+| Medium | 1 | On | Some | Not measured yet |
+| High | 2 | On | Some | About 17 in version 0.1.0 |
+| Best | 4 | On | Off | Not measured yet |
+
+A limit of 60 is for faster devices. A Thor made 44 to 50 with it on Low.
+
+### Widescreen
+
+The game was made for 16:9 televisions. If your device has a longer screen, as most phones do, **Widescreen** fills it and shows more of the track at the sides. Nothing in a race is stretched, and you see as much above and below as before.
+
+The app finds out the shape of your screen by itself, and the setting is on from the start. On a 16:9 screen, such as the AYN Thor's, it changes nothing. If you'd rather have the original picture with bars at the sides, switch it off. It takes effect the next time you start the game.
+
+The pictures behind some menus and loading screens are stretched.
+
+**This is new.** We've tried it on a PC, but not on a real phone. If something looks wrong on yours, [tell us](https://discord.gg/64KWWEbAGR), with a screenshot if you can.
 
 ### Speed test
 
@@ -86,6 +100,8 @@ Press **Cheats** on the main screen, or open the menu in the game, and switch on
 | Every car | All 102 cars on the disc, in My Cars, with the bigger garage to hold them. Cars from paid packs aren't included. | They stay in your save |
 | Top driver level | Driver level 20 | It stays in your save |
 
+**Want to keep your career as it is?** [Make a copy of it](#several-saves) first and use the cheats there. Each save has its own switches.
+
 The app copies your save before the first cheat. **Undo the cheats** puts that copy back, but you lose anything you've played since.
 
 ## Updates
@@ -112,10 +128,20 @@ The game saves automatically to the app's own folder: `Android/data/com.shift2.r
 
 Updating the app keeps your saves. **Uninstalling it deletes them.**
 
+### Several saves
+
+You can keep as many careers side by side as you like. Press **Saves** on the main screen to see them, with the cars and money in each. If the game is running, exit it first.
+
+- **Make a copy** of the one you're playing, to try cheats or anything else without risking it.
+- **Start a new career** from the beginning. Your other ones stay in the list.
+- **Choose a save** in the list to play, rename, back up or delete it. You can't delete the one you're playing.
+
+The game always saves to the one you're playing. Each save has its own cheats and its own undo.
+
 ### Back up and restore
 
 Press **Saves** on the main screen. If the game is running, exit it first.
 
-- **Back up now** saves your progress to one small file, wherever you choose. The app reads it back to check it.
-- **Restore a backup** checks the file, then replaces the saves on this device with it. It works on other devices too.
-- **Undo the last restore** puts back the saves you had before it, in case you change your mind.
+- **Back up now** saves your progress to one small file, wherever you choose. The app reads it back to check it. With several saves, you can back up one of them or all in one file.
+- **Restore a backup** checks the file first. Then you can add it to your list as a save of its own, or let it replace the one you're playing. A backup of all your saves is always added to the list. It works on other devices too.
+- **Undo the last restore** puts back the save that was replaced, in case you change your mind.

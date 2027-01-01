@@ -115,12 +115,19 @@ your own research into what works best on your device, and
 - **A sharper picture.** You can draw 2 or 4 times as many pixels as the console did.
 - **One quality setting.** Choose Low, Medium, High or Best. A speed test in the
   game shows how fast your device runs it.
+- **Past 30 frames per second.** The console stopped at 30. Set the limit to 40, and
+  an AYN Thor holds it on Low. You start at 30, which is cooler.
+- **A wider view on long screens.** If your screen is longer than 16:9, you see more of
+  the track at the sides, and nothing in a race is stretched. It's new, and we haven't
+  tried it on a real phone yet.
 - **The right driver.** The app recommends one for this game, and you get it with one
   press.
 - **A menu over the game.** Change the picture, sound, controls and cheats while
   you play.
 - **Cheats.** Every car, unlimited money, a bigger garage, the top driver level and
   all career events, all as switches.
+- **Several saves.** Make a copy of your career to play around in, or start a new one.
+  Your real career stays as it is.
 - **Backups.** Save your progress to one file, then restore it here or on another
   device.
 - **Private.** There are no accounts and no tracking. The app only goes online to
@@ -149,9 +156,17 @@ Android 13).
 
 | | |
 | --- | --- |
-| **First race, Low** | A steady 30 frames per second, which is as fast as races go |
-| **First race, High** | About 17 |
+| **Low, as you start** | A steady 30 frames per second |
+| **Low, with the limit at 40** | A steady 40 |
+| **Low, with the limit at 60** | 44 to 50, so a Thor can't hold 60 |
+| **High** | About 17 in version 0.1.0 |
 | **Medium and Best** | Not measured yet |
+
+Those were races on one device. 44 was a race against eight opponents, and it dropped to
+38 for a moment. At 40 the device gets warmer and the battery runs down sooner than at 30.
+
+Low gets there with **Extra speed**. It draws the reflections and gauges less often, with
+softer shadows, and leaves out the blur at speed.
 
 Those numbers are with the StevenMXZ Turnip v27.0.0-R4 driver. **With the Thor's
 built-in driver, races showed a black picture**, so the app offers to download the
@@ -160,9 +175,10 @@ Turnip driver before you play.
 A player with a Retroid Pocket 6, which has the same chip, says it works well there too.
 
 The first career event has been finished and saved with the PC build of the same
-code. On the Thor, races on four other tracks have been played in one go, and the
-cheats, the speed test and the on-screen controls have been tried. **Not tested on a
-device yet:** a long career, long sessions and backups.
+code. On the Thor, races on four other tracks have been played in one go, and so has a
+22 minute session with the limit at 40. The cheats, several saves, the speed test and the
+on-screen controls have been tried as well. **Not tested on a device yet:** a long
+career, sessions of an hour or more, and restoring a backup.
 
 The game uses more memory each time it loads a new track. After those four races it
 was using about 1.8 GB. That's no problem with the Thor's 16 GB, but we don't know
@@ -176,8 +192,10 @@ yet how far it climbs in a long session. If it slows down or closes, start it ag
 | Setting | What it does |
 | --- | --- |
 | **Quality** | Low, Medium, High or Best. Sets most of the others for you. |
-| **Frame rate limit** | 30, 40, 60 or 120. Races only run at up to 30 anyway, so it makes little difference. |
+| **Frame rate limit** | 30, 40, 60 or 120. You start at 30, as on the console. A lower limit keeps the device cooler. |
+| **Extra speed** | Off, Some or More. Leaves out small things to run faster. |
 | **Detail** | 1, 2 or 4 times as many pixels as the console. |
+| **Widescreen** | Fills a screen longer than 16:9 and shows more of the track at the sides. |
 | **Cleaner edges** | Sharpens edges as the picture is enlarged. It makes almost no difference to speed. |
 | **Vivid colours** | A little more contrast and colour than on the console. |
 | **Graphics driver** | The built-in one, one you download in the app, or one from a file. The best one for this game is marked. |
@@ -199,7 +217,8 @@ The [user guide](docs/guide.md) covers the rest.
 | **Top driver level** | Driver level 20 |
 
 They take effect the next time you start the game, once it has a save. The app
-copies your save first, so you can undo them. [More about cheats](docs/guide.md#cheats)
+copies your save first, so you can undo them. They only change the save you're playing,
+so you can use them in a copy. [More about cheats](docs/guide.md#cheats)
 
 </details>
 

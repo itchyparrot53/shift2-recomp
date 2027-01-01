@@ -20,6 +20,17 @@ public final class ScreensActivity extends Activity {
             finish();
             return;
         }
+        if (getIntent().getBooleanExtra("starts", false)) {
+            // What the game would be started with, as seen by a page and by the app as a whole, for scripts/wide-look.py.
+            for (android.content.Context one : new android.content.Context[] {this, getApplicationContext()}) {
+                Prefs prefs = new Prefs(one);
+                StringBuilder text = new StringBuilder();
+                for (String[] each : prefs.savings()) {
+                    text.append(each[0]).append('=').append(each[1]).append(' ');
+                }
+                android.util.Log.i("starts", text + String.join(" ", prefs.arguments()));
+            }
+        }
         if (getIntent().getBooleanExtra("log", false)) {
             // A log to look at, as only the app may write in its own folder.
             java.io.File file = new java.io.File(getExternalFilesDir(null), "shift2/logs/look.log");

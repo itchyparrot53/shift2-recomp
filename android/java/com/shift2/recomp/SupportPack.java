@@ -164,6 +164,9 @@ final class SupportPack {
         }
         // With what the player never touched, as the game gets it.
         text.append("\nWhat the game starts with\n");
+        for (String[] one : prefs.savings()) {
+            line(text, one[0], one[1]);
+        }
         for (String option : prefs.arguments()) {
             if (!option.startsWith("--title.")) {
                 text.append(option).append('\n');

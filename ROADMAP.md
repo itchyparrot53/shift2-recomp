@@ -10,8 +10,8 @@ On an AYN Thor, with the recommended graphics driver:
 
 | | Now | What we're aiming for |
 |---|---|---|
-| Race, Low | 30 frames per second | 40 |
-| Race, High | About 17 | A steady 30 |
+| Race, Low, limit at 40 | A steady 40 | A steady 40 with a full field too |
+| Race, High | About 17 in version 0.1.0 | A steady 30 |
 | Race, Medium and Best | Not measured yet | Measured, then improved |
 | Heat on Low | Graphics chip at 60 to 75 °C | Cooler at 30 frames per second |
 | Memory | Grows with each new track | Levels off |
@@ -21,23 +21,20 @@ On an AYN Thor, with the recommended graphics driver:
 The upscaler from [Untamed Recompiled](https://github.com/itchyparrot53/untamed-recomp) is already in this game. **Cleaner edges** is on by default, and **Detail** can draw 2 or 4 times as many pixels as the console. It looks much better, but it's too slow.
 
 - **Fix the slow copies.** On Low, the game's pictures go straight to where they're needed. On High, every one takes a detour through memory, which uses more than half of the graphics chip's time. If we can take that detour out, High should get close to 30.
-- **Measure Medium and Best.** We've only timed Low and High.
+- **Measure Medium, High and Best.** We've only timed Low in this version.
 - **A speed test that recommends a quality.** Untamed's already does. This one only tells you how fast the game ran.
 
-## 2. Go past 30 frames per second
+## 2. Further past 30 frames per second
 
-Races stop at 30 by themselves, as they did on the console. [Our first Shift](https://github.com/itchyparrot53/shift-recomp) can go past that now, and held 60 in a test on a Thor. We haven't tried it in Shift 2 yet.
+The console ran the game at 30, and up to version 0.1.0 so did we. Now you can set the limit to 40 or 60. On Low, a Thor held 40 in our races.
 
-- **Try a limit of 40 first.** On Low, a Thor's graphics chip is about 70% busy at 30, so there's some room.
-- **60 is a long way off on a Thor.** This game has more to draw than the first one. A faster device may get there sooner.
-- **Check that nothing speeds up.** The clock, the physics, the other cars and the replays all have to stay right.
+- **Get closer to 60.** Without a limit, a Thor makes 44 to 50 on Low, and the graphics chip is what holds it back. This game has more to draw than [our first Shift](https://github.com/itchyparrot53/shift-recomp), which holds 60. A faster device may get there sooner.
+- **Measure a full field and other tracks.** Against eight opponents it dropped to 38 for a moment.
 
 ## 3. Less heat
 
-- **Limits of 20 and 25 frames per second.** The first Shift has them. The limits in this game start at 30, so they don't cool anything down in a race.
-- **Measure a long session.** The longest we've measured was 16 minutes on Low, with the graphics chip at 64 °C.
-- **A resolution below the console's.** Drawing fewer pixels would keep the device cooler, make room for more frames, and help slower devices. The upscaler would make up some of the difference.
-- **Settings for shadows, mirrors and reflections.** Turning them down should help. We'll measure each one before we add a switch for it.
+- **Limits of 20 and 25 frames per second.** The first Shift has them. The limits in this game start at 30.
+- **Measure a long session.** The longest we've measured was 16 minutes on Low at 30, with the graphics chip at 64 °C.
 - **Temperature on the screen.** The frame rate counter could show the temperature and battery as well.
 - **A limit that looks after itself.** When the device gets hot, the app could lower the frame rate a little before Android slows everything down.
 
@@ -49,6 +46,7 @@ Races stop at 30 by themselves, as they did on the console. [Our first Shift](ht
 
 ## 5. More to do in the game
 
+- **Finish Widescreen.** The pictures behind some menus and loading screens are still stretched on a long screen.
 - **Use the Thor's second screen.** The menu, the frame rate and the temperature could go there, so they don't cover the game. We haven't started on this.
 - **Tilt to steer,** for playing without a controller.
 - **Swap textures.** The app can only use the game's own at the moment. The engine needs a way to change them first.
@@ -57,6 +55,7 @@ Races stop at 30 by themselves, as they did on the console. [Our first Shift](ht
 
 Nobody has played these on a device yet, as far as we know. If you do, [tell us how it went](../../issues/new/choose).
 
+- **Widescreen on a real phone** with a screen longer than 16:9. We'd love a screenshot
 - A whole career
 - An hour without a break
 - Every track, by day and at night

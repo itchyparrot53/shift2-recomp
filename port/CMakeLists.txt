@@ -16,13 +16,16 @@ rexglue_project(shift2 OUTPUT_DIR generated/default)
 # phone_waits.cpp: waits that sleep. Only the engine in tools/rexglue (the phone build and its PC test build) gets it.
 set(SHIFT2_SOURCES src/test_pad.cpp src/app_layer.cpp src/scratch_drive.cpp src/cheats.cpp)
 if (REXSDK_DIR)
-  list(APPEND SHIFT2_SOURCES src/phone_waits.cpp)
+  list(APPEND SHIFT2_SOURCES src/phone_waits.cpp src/race_report.cpp src/savings.cpp)
 endif ()
 if (ANDROID)
   list(APPEND SHIFT2_SOURCES src/android_glue.cpp)
 endif ()
 add_library(shift2_common OBJECT ${SHIFT2_SOURCES})
 rexglue_setup_host_library(shift2_common)
+if (REXSDK_DIR)
+  target_compile_definitions(shift2_common PRIVATE SHIFT2_HAS_SAVINGS)
+endif ()
 
 if (ANDROID)
   # An Android app loads the program as a library (scripts/build-apk.ps1 packs it).

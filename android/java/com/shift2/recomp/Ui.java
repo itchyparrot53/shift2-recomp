@@ -100,6 +100,30 @@ final class Ui {
         return view;
     }
 
+    /** A row of words of which one is chosen, by its place. Returns what shows again which one that is. */
+    static Runnable choices(Context context, LinearLayout row, String[] names, java.util.function.IntSupplier current, java.util.function.IntConsumer choose) {
+        Button[] buttons = new Button[names.length];
+        Runnable mark = () -> {
+            for (int i = 0; i < buttons.length; i++) {
+                boolean chosen = i == current.getAsInt();
+                buttons[i].setText((chosen ? "✓ " : "") + names[i]);
+                choose(buttons[i], chosen);
+            }
+        };
+        for (int i = 0; i < buttons.length; i++) {
+            int at = i;
+            buttons[i] = secondary(context, "", () -> {
+                choose.accept(at);
+                mark.run();
+            });
+            LinearLayout.LayoutParams part = new LinearLayout.LayoutParams(0, WRAP, 1);
+            part.setMarginStart(i == 0 ? 0 : dp(context, 8));
+            row.addView(buttons[i], part);
+        }
+        mark.run();
+        return mark;
+    }
+
     static LinearLayout.LayoutParams wide(Context context, float top) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(MATCH, WRAP);
         params.topMargin = dp(context, top);
@@ -119,6 +143,28 @@ final class Ui {
 
     /** Asks over the darkened screen, on smoked glass. The first answer is the one to expect. Back is the last one, which should do nothing. */
     static Dialog ask(Activity activity, String title, String sentence, Answer... answers) {
+        return ask(activity, title, sentence, null, answers);
+    }
+
+    /** Asks for a few words. */
+    static void askWords(Activity activity, String title, String sentence, String now, String take, java.util.function.Consumer<String> then) {
+        android.widget.EditText line = new android.widget.EditText(activity);
+        line.setText(now);
+        line.setSelectAllOnFocus(true);
+        line.setSingleLine(true);
+        line.setTextColor(WHITE);
+        line.setTextSize(18);
+        line.setBackgroundTintList(ColorStateList.valueOf(AMBER));
+        line.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        line.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        line.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(30)});
+        line.setContentDescription(title);
+        Dialog dialog = ask(activity, title, sentence, line, new Answer(take, () -> then.accept(line.getText().toString())), new Answer("Cancel", null));
+        line.requestFocus();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+    }
+
+    private static Dialog ask(Activity activity, String title, String sentence, View extra, Answer... answers) {
         Dialog dialog = new Dialog(activity, R.style.Question);
         LinearLayout page = column(activity);
         int side = dp(activity, 24);
@@ -128,6 +174,9 @@ final class Ui {
         head.setTextSize(30);
         page.addView(head);
         page.addView(text(activity, sentence, 15, TEXT), wide(activity, 8));
+        if (extra != null) {
+            page.addView(extra, wide(activity, 8));
+        }
         Button first = null;
         for (Answer answer : answers) {
             Runnable press = () -> {

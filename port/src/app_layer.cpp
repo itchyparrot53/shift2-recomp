@@ -12,6 +12,10 @@
 
 #include "generated/default/shift2_funcs.h"
 
+#ifdef SHIFT2_HAS_SAVINGS
+#include "savings.h"
+#endif
+
 namespace shift2 {
 namespace {
 
@@ -63,6 +67,10 @@ bool ChangeSetting(std::string_view name, const std::string& value) {
   if (name == "max_fps") {
     std::lock_guard guard(g_lock);
     g_limit = std::atoi(value.c_str());
+#ifdef SHIFT2_HAS_SAVINGS
+  } else if (ChangeSaving(name, value)) {
+    // done
+#endif
   } else if (const auto done = REX_SETTINGS().SetText(name, value); !done) {
     REXLOG_WARN("app: {} stays as it is: {}", name, done.error().message);
     return false;

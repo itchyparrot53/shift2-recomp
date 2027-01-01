@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /** The cheats as switches. Nothing happens to the save on this screen but Undo: the rest goes in when the game starts (Cheats). */
 public final class CheatsActivity extends Activity {
-    private Prefs prefs;
+    private Cheats cheats;
     private LinearLayout page;
     private String notice = "";
     private boolean isProblem;
@@ -25,7 +25,6 @@ public final class CheatsActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        prefs = new Prefs(this);
         page = Ui.column(this);
         int side = Ui.dp(this, 32);
         page.setPadding(side, Ui.dp(this, 20), side, Ui.dp(this, 20));
@@ -38,6 +37,7 @@ public final class CheatsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        cheats = new Cheats(this);
         show();
     }
 
@@ -61,11 +61,11 @@ public final class CheatsActivity extends Activity {
                 + "from paid packs aren't included. Stays in your save.");
         add(Cheats.LEVEL, "Top driver level", "Takes you straight to driver level 20. Stays in your save. To open the events that levels unlock, "
                 + "switch on All career events.");
-        if (Cheats.undoFile(this).exists()) {
+        if (cheats.undoFile().exists()) {
             page.addView(Ui.secondary(this, "Undo the cheats", this::askUndo), Ui.wide(this, 16));
         }
         Button back = Ui.secondary(this, "Back", this::finish);
-        page.addView(back, Ui.wide(this, Cheats.undoFile(this).exists() ? 8 : 16));
+        page.addView(back, Ui.wide(this, cheats.undoFile().exists() ? 8 : 16));
         first.requestFocus();
     }
 
@@ -77,13 +77,13 @@ public final class CheatsActivity extends Activity {
     }
 
     private String tellSave() {
-        File save = Cheats.save(this);
+        File save = cheats.save();
         if (save == null) {
             return "There's no save yet. Start a career first, and your cheats will be added the next time you start the game after it has saved.";
         }
         try {
             SaveCheats.Facts facts = SaveCheats.facts(Files.readAllBytes(save.toPath()));
-            return String.format(Locale.ROOT, "Your save: $%,d, %d %s, %,d XP.", facts.money, facts.cars, facts.cars == 1 ? "car" : "cars", facts.points);
+            return String.format(Locale.ROOT, "%s: $%,d, %d %s, %,d XP.\nWant to keep your career as it is? Make a copy under Saves first. Cheats only change the save you're playing.", name(), facts.money, facts.cars, facts.cars == 1 ? "car" : "cars", facts.points);
         } catch (SaveCheats.Problem e) {
             return e.getMessage();
         } catch (IOException | RuntimeException e) {
@@ -92,16 +92,26 @@ public final class CheatsActivity extends Activity {
         }
     }
 
+    /** The name of the save being played, once there are several. */
+    private String name() {
+        try {
+            SaveList list = Prefs.saveList(this);
+            return list.list().size() > 1 ? list.playing().name : "Your save";
+        } catch (IOException e) {
+            return "Your save";
+        }
+    }
+
     private Switch add(String key, String name, String about) {
-        Switch view = Ui.toggle(this, name, prefs.isOn(key));
-        view.setOnCheckedChangeListener((button, on) -> prefs.setOn(key, on));
+        Switch view = Ui.toggle(this, name, cheats.isOn(key));
+        view.setOnCheckedChangeListener((button, on) -> cheats.setOn(key, on));
         page.addView(view, Ui.wide(this, 10));
         page.addView(Ui.text(this, about, 13, Ui.QUIET));
         return view;
     }
 
     private void askUndo() {
-        String day = Played.day(Cheats.undoFile(this).lastModified(), System.currentTimeMillis(), ZoneId.systemDefault());
+        String day = Played.day(cheats.undoFile().lastModified(), System.currentTimeMillis(), ZoneId.systemDefault());
         Ui.ask(this, "Undo the cheats?", "Your save goes back to how it was before the first cheat, " + day + ". Anything you've played since then "
                 + "will be lost.",
                 new Ui.Answer("Undo", this::undo), new Ui.Answer("Cancel", null));
@@ -113,9 +123,9 @@ public final class CheatsActivity extends Activity {
             notice = "The game is still running. Exit it first.";
         } else {
             try {
-                Cheats.undo(this);
+                cheats.undo();
                 for (String key : new String[] {Cheats.MONEY, Cheats.GARAGE, Cheats.CARS, Cheats.LEVEL}) {
-                    prefs.setOn(key, false);
+                    cheats.setOn(key, false);
                 }
                 notice = "Done. Your save is back to how it was before the cheats.";
                 isProblem = false;

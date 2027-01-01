@@ -65,7 +65,7 @@
     </div>
     <div class="container hero-inner">
       <div class="hero-words">
-        <a class="pill" href="https://github.com/itchyparrot53/shift2-recomp/blob/main/CHANGELOG.md"><span>Early version</span><b>v0.1.0</b></a>
+        <a class="pill" href="https://github.com/itchyparrot53/shift2-recomp/blob/main/CHANGELOG.md"><span>Early version</span><b>v0.3.0</b></a>
         <h1 class="mark"><img src="assets/logo.svg" width="435" height="150" alt="Shift 2 Recompiled"></h1>
         <p class="second tagline">No emulator. Just your disc.</p>
         <p class="lede">Need for Speed: Shift 2 Unleashed, the 2011 Xbox 360 game, as a real Android app. It builds the game on your handheld from your own disc and its title update.</p>
@@ -191,15 +191,16 @@
       <div>
         <p class="label">Speed</p>
         <h2 class="h2" id="speedTitle"><span>Real numbers.</span> <span class="second">One real device.</span></h2>
-        <p class="body">Frames per second in the first race, measured on an AYN Thor with a Snapdragon 8 Gen 2 and 16 GB, using the recommended driver. It&rsquo;s the only device we&rsquo;ve tried.</p>
-        <p class="body">The speed test in the game&rsquo;s menu shows how fast your device runs it.</p>
+        <p class="body">Frames per second in a race, measured on an AYN Thor with a Snapdragon 8 Gen 2 and 16 GB, using the recommended driver. It&rsquo;s the only device we&rsquo;ve tried.</p>
+        <p class="body">You start at 30, as on the console. Set the limit to 40 and an AYN Thor holds that too. The speed test in the game&rsquo;s menu shows how fast your device runs it.</p>
       </div>
       <div>
         <dl class="bars">
           <div><dt>Low <small>default</small></dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="1"/></svg><b>30</b></dd></div>
+          <div><dt>Low <small>limit 40</small></dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="40" height="1"/></svg><b>40</b></dd></div>
           <div><dt>High</dt><dd><svg viewBox="0 0 60 1" preserveAspectRatio="none" aria-hidden="true"><rect width="17" height="1"/></svg><b>17</b></dd></div>
         </dl>
-        <p class="note">Medium and Best haven&rsquo;t been measured yet. <b>Not tested on a device yet:</b> a long career, long sessions and backups.</p>
+        <p class="note">High is from version 0.1.0. Medium and Best haven&rsquo;t been measured yet. <b>Not tested on a device yet:</b> a long career, sessions of an hour or more, and restoring a backup.</p>
       </div>
     </div>
   </section>
@@ -213,8 +214,8 @@
       <ul class="cards features">
         <li class="card"><h3>Your controller, or your thumbs</h3><p>Use a built-in or Bluetooth controller, or buttons on the screen. The app&rsquo;s own menus work with a controller too.</p></li>
         <li class="card"><h3>Cheats at the flick of a switch</h3><p>Get every car, all the money you need, a garage for 200 cars, the top driver level and every career event.</p></li>
-        <li class="card"><h3>Saves that stay</h3><p>Back them up to one file and restore them here or on another device. Updates keep your saves. Only uninstalling deletes them.</p></li>
-        <li class="card"><h3>A sharper picture</h3><p>Draw 2 or 4 times as many pixels as the console did. Low keeps the console&rsquo;s own detail, for speed.</p></li>
+        <li class="card"><h3>More than one career</h3><p>Make a copy to play around in, or start a new career, and switch whenever you like. Back them up to one file and restore them here or on another device. Updates keep your saves. Only uninstalling deletes them.</p></li>
+        <li class="card"><h3>A sharper, wider picture</h3><p>Draw 2 or 4 times as many pixels as the console did. On a screen longer than 16:9, you see more of the track at the sides. That part is new, and we haven&rsquo;t tried it on a real phone yet.</p></li>
         <li class="card"><h3>No account, no tracking</h3><p>The app only goes online to download a driver when you ask, and once a day to look for a newer version. You can turn that off.</p></li>
         <li class="card"><h3>Made in the open</h3><p>GitHub builds every download from the public code. <a href="https://github.com/itchyparrot53/shift2-recomp/blob/main/docs/how-it-works.md">See how it works</a></p></li>
       </ul>
@@ -231,7 +232,7 @@
         <details><summary>Where do I get the game?</summary><p>From your own Xbox 360 disc, and its title update from your own console. There is no game in the app, or anywhere in the source. We can&rsquo;t help you find game files, so please don&rsquo;t ask.</p></details>
         <details><summary>Is it really not an emulator?</summary><p>An emulator reads the console&rsquo;s program while you play and acts it out. Here, that program is translated once, compiled for your device, and then runs by itself. Something still has to do the job of the console&rsquo;s system and graphics chip. That&rsquo;s <a href="https://github.com/rexglue/rexglue-sdk">ReXGlue</a>, which grew out of the emulator <a href="https://xenia.jp">Xenia</a>.</p></details>
         <details><summary>Will it run on my phone?</summary><p>It may, if it has Android 13 and a Snapdragon with Adreno 7xx graphics. We&rsquo;ve only tried an AYN Thor. If you try another device, <a href="https://github.com/itchyparrot53/shift2-recomp/issues/new/choose">tell us how it went</a>.</p></details>
-        <details><summary>Does it get hot?</summary><p>Yes, if you play for long. Choose Low in the settings, because it&rsquo;s the coolest.</p></details>
+        <details><summary>Does it get hot?</summary><p>Yes, if you play for long. Choose Low in the settings and keep the frame rate limit at 30.</p></details>
         <details><summary>Will a different release of the game work?</summary><p>No. Only the region-free release works. The app is made for that exact program. <a href="#check">Check yours above.</a></p></details>
         <details><summary>How do I update it?</summary><p>Download the new version and install it over the old one. Your saves and settings stay. Sometimes the app asks you to build the game again. Don&rsquo;t uninstall it first, because that deletes your saves.</p></details>
         <details><summary>Where can I get help?</summary><p><a href="https://discord.gg/64KWWEbAGR">Join us on Discord</a> and ask. You can also tell us how it runs on your device, or just have a chat.</p></details>

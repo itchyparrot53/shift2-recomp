@@ -7,7 +7,10 @@
 #include "generated/default/shift2_funcs.h"
 
 #include "app_layer.h"
+#include "race_report.h"
+#include "savings.h"
 
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -46,6 +49,47 @@ REX_HOOK_RAW(sub_82B1E870) {
     return;
   }
   __imp__sub_82B1E870(ctx, base);
+}
+
+namespace {
+
+// 0 leaves the wait as it is. Only phones need it.
+#ifdef __ANDROID__
+constexpr int kDefaultPollWaitUs = 150;
+#else
+constexpr int kDefaultPollWaitUs = 0;
+#endif
+
+int EnvironmentNumber(const char* variable, int fallback) {
+  const char* text = std::getenv(variable);
+  return text ? std::atoi(text) : fallback;
+}
+
+// Rounds that a waiting thread may still make at full speed, so that an answer that comes at once is not held up, and
+// the longest such a round takes. More time than that between two of them means that the thread had work.
+constexpr int kQuickRounds = 24;
+constexpr auto kLongestEmptyRound = std::chrono::microseconds(100);
+
+}  // namespace
+
+// SleepEx(milliseconds, whether queued calls may run) -> 192 if one ran. The thread "Controller" asks for messages and
+// looks whether one of its processes is due, with this and 0 ms in between, which kept one core busy all the time.
+// The processes have a period and catch up by the clock, so a short sleep takes nothing from them. As in the first Shift.
+REX_EXTERN(__imp__sub_82B1E838);
+REX_HOOK_RAW(sub_82B1E838) {
+  static const int wait_us = EnvironmentNumber("SHIFT2_POLL_WAIT_US", kDefaultPollWaitUs);
+  static thread_local int empty_rounds = 0;
+  static thread_local std::chrono::steady_clock::time_point last;
+  const bool is_poll = wait_us > 0 && ctx.r3.u32 == 0;
+  __imp__sub_82B1E838(ctx, base);
+  if (!is_poll) return;
+  const auto now = std::chrono::steady_clock::now();
+  const bool had_work = ctx.r3.u32 != 0 || now - last > kLongestEmptyRound;
+  last = now;
+  if (had_work) empty_rounds = 0;
+  if (++empty_rounds <= kQuickRounds) return;
+  rex::platform::SleepFor(std::chrono::microseconds(wait_us));
+  last = std::chrono::steady_clock::now();
 }
 
 namespace {
@@ -161,7 +205,8 @@ void PlaceThreads() {
 
 // SHIFT2_MAX_FPS holds it to that many a second, because a phone that draws
 // more than the eye needs is only hotter. SHIFT2_REPORT is how often to log the threads, in seconds.
-static void FinishFrame() {
+static void FinishFrame(u8* base) {
+  shift2::ReportFrame(base);
   const int limit = shift2::FrameLimit();
   if (limit > 0) {
     static Clock::time_point next = Clock::now();
@@ -190,11 +235,33 @@ static void FinishFrame() {
 #endif
 }
 
+// Direct3D writes the swap into the GPU's list of commands. The game asks for one picture every second refresh of the
+// console's 60 Hz, which holds it at 30. For a limit above that the swap has to come at once, and FinishFrame() keeps the
+// time. The game must not see the change, as it compares the value with its own wish every frame. As in the first Shift.
+// At 30 it is the same, because the game's main thread waits for its own swap at full speed, a whole core for nothing.
+constexpr u32 kDevicePresentInterval = 13872;
+constexpr u32 kPresentAtOnce = 0x80000000;
+constexpr int kGameFrameRate = 30;
+REX_EXTERN(__imp__sub_821D0518);
+REX_HOOK_RAW(sub_821D0518) {
+  static const bool is_allowed = EnvironmentNumber("SHIFT2_SWAP_AT_ONCE", 1) > 0;
+  const int limit = shift2::FrameLimit();  // 0 is none
+  if (!is_allowed || (limit > 0 && limit < kGameFrameRate)) {
+    __imp__sub_821D0518(ctx, base);
+    return;
+  }
+  const u32 interval = ctx.r3.u32 + kDevicePresentInterval;
+  const u32 wish = REX_LOAD_U32(interval);
+  REX_STORE_U32(interval, kPresentAtOnce);
+  __imp__sub_821D0518(ctx, base);
+  REX_STORE_U32(interval, wish);
+}
+
 // Direct3D's swap, the one place that hands a finished frame to the console's VdSwap.
 REX_EXTERN(__imp__sub_821D0A58);
 REX_HOOK_RAW(sub_821D0A58) {
   __imp__sub_821D0A58(ctx, base);
-  FinishFrame();
+  FinishFrame(base);
 }
 
 // One strip instead of three (SHIFT2_ONE_STRIP).
@@ -341,6 +408,9 @@ REX_HOOK_RAW(sub_821C67F8) {
   __imp__sub_821C67F8(ctx, base);
 }
 
+// Whether the cube was redrawn in this frame. With "game.reflections" it takes turns.
+static std::atomic<bool> g_is_cube_drawn{true};
+
 // Redraws sides of the cube that the cars reflect: (cube, kind, whether to do half as many). Each camera asks for some
 // sides a frame, three in a race, and those that waited longest come first, so with fewer (SHIFT2_REFLECTION_SIDES)
 // they still take turns. A new cube gets all six at once: the game marks it at 556. Only the race's own cube.
@@ -350,6 +420,12 @@ REX_HOOK_RAW(sub_82719020) {
   const u32 cube = ctx.r3.u32;
   const bool is_race = ctx.lr >= 0x82291720 && ctx.lr < 0x82291C00;
   const u32 sides = is_race && most > 0 ? REX_LOAD_U32(cube + 548) : 0;
+  static shift2::Turns turns;
+  g_is_cube_drawn = !is_race || REX_LOAD_U32(cube + 556) != 0 || turns.IsNext(shift2::ReflectionTurns());
+  if (!g_is_cube_drawn) {
+    REX_STORE_U8(cube + 560, 0);  // The sides to draw, one bit each.
+    return;
+  }
   if (sides <= u32(most) || sides > 6) {
     __imp__sub_82719020(ctx, base);
     return;
@@ -387,6 +463,7 @@ REX_HOOK_RAW(sub_829F5AA8) {
 static bool IsBlurDue(const PPCContext& ctx, int turn, int& calls) {
   static const bool is_on = ReadNumber("SHIFT2_REFLECTION_SIDES") > 0;
   const bool is_race = ctx.lr >= 0x82299EF8 && ctx.lr < 0x8229A210;
+  if (is_race && !g_is_cube_drawn) return false;
   return !is_on || !is_race || calls++ % 3 == turn;
 }
 

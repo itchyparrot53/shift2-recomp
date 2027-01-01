@@ -25,6 +25,7 @@ final class Prefs {
     static final String FAST = "fast";
     static final String UPSCALE = "upscale";
     static final String VIVID = "vivid";
+    static final String WIDE = "widescreen";
     /** Of the launcher: the moving picture and the clicks. */
     static final String MOVING = "moving";
     static final String CLICKS = "clicks";
@@ -39,6 +40,12 @@ final class Prefs {
     /** How much is drawn: the console's 1280x720, twice as many pixels, four times as many. */
     static final int[] DETAILS = {1, 2, 4};
     private static final String DETAIL = "detail";
+
+    /** How much is drawn smaller or less often to be faster (port/src/savings.h). What gained nothing on a device is not among them. */
+    static final String[] SAVINGS = {"Off", "Some", "More"};
+    static final String SAVINGS_HINT = "Some draws the reflections and gauges less often, which only helps above 30 frames per second. More also "
+            + "softens the shadows and leaves out the blur at speed.";
+    private static final String SAVING = "extraSpeed";
 
     /** The choices for the most frames per second. */
     static final int[] LIMITS = {30, 40, 60, 120};
@@ -58,6 +65,10 @@ final class Prefs {
         this.context = context;
         // The game's menu changes settings in the game's process. This mode, old but working, looks for that.
         store = context.getSharedPreferences("shift2", Context.MODE_MULTI_PROCESS);
+        if (!store.contains(SAVING)) {
+            // 0.1.0 had no Extra speed. Its players keep the quality they chose, with what belongs to it (see Quality).
+            setSaving(detail() >= 4 ? 0 : detail() == 2 || isOn(SMOOTH_EDGES) ? 1 : 2);
+        }
     }
 
     /** The checked disc image as a content URI or a path, or null. */
@@ -111,7 +122,7 @@ final class Prefs {
     }
 
     boolean isOn(String key) {
-        return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE) || key.equals(MOVING) || key.equals(CLICKS));
+        return store.getBoolean(key, key.equals(VIBRATION) || key.equals(SAVE_MEMORY) || key.equals(FAST) || key.equals(UPSCALE) || key.equals(WIDE) || key.equals(MOVING) || key.equals(CLICKS));
     }
 
     void setOn(String key, boolean on) {
@@ -135,6 +146,42 @@ final class Prefs {
         store.edit().putInt(DETAIL, times).commit();
     }
 
+    /** Which of SAVINGS. */
+    int saving() {
+        return store.getInt(SAVING, 2);
+    }
+
+    void setSaving(int level) {
+        store.edit().putInt(SAVING, level).commit();
+    }
+
+    /** What the game program reads about that and the wider view, each as a variable's name and value. */
+    List<String[]> savings() {
+        List<String[]> list = new ArrayList<>();
+        list.add(new String[] {"SHIFT2_REFLECTIONS", saving() >= 1 ? "2" : "1"});
+        list.add(new String[] {"SHIFT2_GAUGES", saving() >= 1 ? "2" : "1"});
+        list.add(new String[] {"SHIFT2_SHADOW_SIZE", saving() >= 2 ? "512" : "1024"});
+        list.add(new String[] {"SHIFT2_RACE_BLUR", saving() >= 2 ? "0" : "1"});
+        list.add(new String[] {"SHIFT2_SHAPE", String.valueOf(isWide() ? screen().shape() : 0)});
+        return list;
+    }
+
+    /** The shape of this device's whole screen. */
+    Wide screen() {
+        android.graphics.Rect all = context.getSystemService(android.view.WindowManager.class).getMaximumWindowMetrics().getBounds();
+        return new Wide(all.width(), all.height());
+    }
+
+    /** What the setting for a wider view says. On a 16:9 screen it has nothing to do, and a player may wonder why. */
+    String wideHint() {
+        return screen().isLonger() ? "Fills this screen and shows more of the track at the sides. Nothing in a race is stretched."
+                : "For screens longer than 16:9. This one isn't, so it changes nothing here.";
+    }
+
+    boolean isWide() {
+        return isOn(WIDE) && screen().isLonger();
+    }
+
     /** The id of the graphics driver, empty for the phone's own. */
     String driver() {
         return store.getString(DRIVER, Drivers.SYSTEM);
@@ -146,7 +193,7 @@ final class Prefs {
 
     /** The most frames per second to draw. */
     int limit() {
-        return store.getInt(LIMIT, 60);
+        return store.getInt(LIMIT, 30);
     }
 
     void setLimit(int frames) {
@@ -196,7 +243,7 @@ final class Prefs {
 
     /** Those that the game's menu offers and that wait for the next start, in one text to compare. */
     String fixed() {
-        return detail() + " " + isOn(SMOOTH_EDGES) + " " + driver();
+        return detail() + " " + saving() + " " + isOn(SMOOTH_EDGES) + " " + isOn(WIDE) + " " + driver();
     }
 
     /** The settings as options of the game program. */
@@ -232,6 +279,9 @@ final class Prefs {
             list.add("--gpu.vulkan.force_convert_quad_lists_to_triangle_lists=true");
             list.add("--gpu.vulkan.force_expand_point_sprites_in_vs=true");
             list.add("--gpu.vulkan.force_expand_rectangle_lists_in_vs=true");
+        }
+        if (isWide()) {
+            list.add("--gpu.xenos.present_aspect=" + screen().ratio());
         }
         // Sharpening on top made every picture score worse (scripts/score.py).
         list.add("--gpu.xenos.present_sharpness=0");
@@ -349,8 +399,19 @@ final class Prefs {
         return last;
     }
 
+    static SaveList saveList(Context context) {
+        return new SaveList(userFolder(context));
+    }
+
+    /** The files of the save being played. */
     static Saves saves(Context context) {
-        return new Saves(userFolder(context));
+        try {
+            SaveList list = saveList(context);
+            return list.files(list.playing());
+        } catch (IOException e) {
+            android.util.Log.w("shift2", "the list of saves is not in order", e);
+            return new Saves(userFolder(context));
+        }
     }
 
     static Played played(Context context) {
@@ -366,13 +427,17 @@ final class Prefs {
         return false;
     }
 
-    /** When the player last made a backup of the saves, or 0. */
-    long lastBackup() {
-        return store.getLong(BACKUP, 0);
+    /** When the player last made a backup of a save, or 0. */
+    long lastBackup(String save) {
+        return store.getLong(backupOf(save), 0);
     }
 
-    void setLastBackup(long time) {
-        store.edit().putLong(BACKUP, time).commit();
+    void setLastBackup(String save, long time) {
+        store.edit().putLong(backupOf(save), time).commit();
+    }
+
+    private static String backupOf(String save) {
+        return save.equals(SaveList.FIRST) ? BACKUP : BACKUP + " " + save;
     }
 
     /** There while a game runs, and left behind by one that did not end properly. */
